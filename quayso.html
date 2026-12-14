@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quay Số May Mắn YEP - HITC</title>
+  <style>
+    :root {
+      --hitc-blue: #0054A6;
+      --hitc-navy: #00264D;
+      --hitc-orange: #F37021;
+      --hitc-orange-glow: #FF8C42;
+      --neutral-gray: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #004B93 0%, var(--hitc-navy) 75%);
+      color: #fff; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
+    }
+    canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 36px; background: rgba(0, 20, 45, 0.65);
+      border-bottom: 2px solid rgba(243, 112, 33, 0.6);
+    }
+    .logo-area { display: flex; align-items: center; gap: 14px; }
+    .logo-box {
+      background: var(--hitc-orange); color: #fff; font-weight: 900; font-size: 22px;
+      padding: 6px 16px; border-radius: 8px; letter-spacing: 1px;
+    }
+    .event-title { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+    .stats-bar { display: flex; gap: 16px; align-items: center; font-size: 14px; }
+    .stat-pill { background: rgba(255,255,255,0.1); padding: 6px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.18); }
+    .sound-btn {
+      background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 16px; border-radius: 20px; cursor: pointer; font-weight: 700;
+    }
+
+    .stage {
+      flex: 1; display: grid; grid-template-columns: 1fr 360px; gap: 28px;
+      max-width: 1440px; width: 100%; margin: 0 auto; padding: 28px 36px;
+    }
+
+    .machine-panel {
+      background: rgba(255, 255, 255, 0.06); border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 26px; padding: 32px; display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between; backdrop-filter: blur(10px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .prize-selector { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .prize-selector select {
+      background: #fff; color: var(--hitc-navy); font-size: 19px; font-weight: 800;
+      padding: 10px 24px; border-radius: 12px; border: 2.5px solid var(--hitc-orange); outline: none;
+    }
+
+    .reels-wrapper { display: flex; gap: 28px; margin: 16px 0; }
+    .reel-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .reel-label { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; color: #FDBA74; text-transform: uppercase; }
+    .reel-range { font-size: 12px; color: var(--neutral-gray); margin-top: -8px; }
+    .reel-box {
+      width: 185px; height: 225px; background: linear-gradient(180deg, #E2E8F0 0%, #FFFFFF 20%, #FFFFFF 80%, #CBD5E1 100%);
+      border-radius: 22px; border: 5px solid var(--hitc-orange);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 135px; font-weight: 900; color: var(--hitc-navy);
+      box-shadow: inset 0 8px 16px rgba(0,0,0,0.2), 0 12px 28px rgba(243, 112, 33, 0.35);
+      user-select: none;
+    }
+    .reel-box.spinning {
+      color: var(--hitc-blue);
+      animation: pulseGlow 0.4s infinite alternate;
+    }
+    @keyframes pulseGlow {
+      from { box-shadow: inset 0 8px 16px rgba(0,0,0,0.2), 0 0 15px rgba(243, 112, 33, 0.4); }
+      to { box-shadow: inset 0 8px 16px rgba(0,0,0,0.2), 0 0 38px rgba(243, 112, 33, 0.95); }
+    }
+
+    .btn-stop {
+      width: 185px; padding: 13px; border-radius: 12px; border: none;
+      background: #EF4444; color: #fff; font-size: 16px; font-weight: 800;
+      cursor: pointer; transition: 0.15s; box-shadow: 0 4px 14px rgba(239,68,68,0.45);
+    }
+    .btn-stop:disabled {
+      background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.35);
+      box-shadow: none; cursor: not-allowed;
+    }
+    .btn-stop:not(:disabled):hover { transform: translateY(-2px); background: #DC2626; }
+
+    .controls-main { margin-top: 18px; }
+    .btn-spin-all {
+      padding: 18px 54px; border-radius: 50px; border: none;
+      background: linear-gradient(135deg, var(--hitc-orange), #EA580C);
+      color: #fff; font-size: 21px; font-weight: 900; letter-spacing: 1px;
+      cursor: pointer; box-shadow: 0 10px 28px rgba(243, 112, 33, 0.55); transition: 0.2s;
+    }
+    .btn-spin-all:hover:not(:disabled) { transform: scale(1.04); }
+    .btn-spin-all:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .result-banner {
+      width: 100%; min-height: 120px; margin-top: 22px; border-radius: 18px;
+      padding: 20px 24px; text-align: center; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; transition: 0.3s;
+      background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .result-winner {
+      background: linear-gradient(135deg, rgba(243,112,33,0.96), rgba(217,70,0,0.96));
+      border: 2.5px solid #FDE047; box-shadow: 0 0 35px rgba(243, 112, 33, 0.65);
+    }
+    .result-warning { background: rgba(185, 28, 28, 0.88); border: 2px solid #FCA5A5; }
+
+    .history-panel {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 22px; padding: 22px; display: flex; flex-direction: column;
+    }
+    .history-title {
+      font-size: 16px; font-weight: 800; color: var(--hitc-orange-glow);
+      border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 12px; margin-bottom: 12px;
+    }
+    .winner-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; max-height: 540px; }
+    .winner-card {
+      background: rgba(255,255,255,0.09); border-left: 4px solid var(--hitc-orange);
+      padding: 10px 14px; border-radius: 10px;
+    }
+    .winner-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .winner-num { background: var(--hitc-orange); color: #fff; font-weight: 900; padding: 2px 10px; border-radius: 6px; font-size: 16px; }
+    .winner-prize { font-size: 11px; font-weight: 700; color: #FDBA74; text-transform: uppercase; }
+    .winner-name { font-size: 14px; font-weight: 700; }
+    .winner-dept { font-size: 12px; color: #CBD5E1; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="topbar">
+    <div class="logo-area">
+      <div class="logo-box">HITC</div>
+      <div class="event-title">YEAR END PARTY • QUAY SỐ MAY MẮN</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">Đã chọn: <strong id="stat-picked">-</strong>/300</div>
+      <div class="stat-pill">Phiếu thừa/Hủy: <strong id="stat-unclaimed">-</strong></div>
+      <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">🔊 Âm thanh: BẬT</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="machine-panel">
+      <div class="prize-selector">
+        <span style="font-weight:700; color:#CBD5E1;">HẠNG MỤC GIẢI:</span>
+        <select id="prize-select">
+          <option value="GIẢI KHUYẾN KHÍCH">GIẢI KHUYẾN KHÍCH</option>
+          <option value="GIẢI BA">GIẢI BA</option>
+          <option value="GIẢI NHÌ">GIẢI NHÌ</option>
+          <option value="GIẢI NHẤT">GIẢI NHẤT</option>
+          <option value="GIẢI ĐẶC BIỆT">GIẢI ĐẶC BIỆT</option>
+        </select>
+      </div>
+
+      <div class="reels-wrapper">
+        <div class="reel-col">
+          <div class="reel-label">HÀNG TRĂM</div>
+          <div class="reel-range">(Dải số: 5 – 9)</div>
+          <div class="reel-box" id="reel-0">5</div>
+          <button class="btn-stop" id="stop-0" onclick="stopReel(0)" disabled>⏹ DỪNG TRĂM</button>
+        </div>
+
+        <div class="reel-col">
+          <div class="reel-label">HÀNG CHỤC</div>
+          <div class="reel-range">(Dải số: 4 – 9)</div>
+          <div class="reel-box" id="reel-1">4</div>
+          <button class="btn-stop" id="stop-1" onclick="stopReel(1)" disabled>⏹ DỪNG CHỤC</button>
+        </div>
+
+        <div class="reel-col">
+          <div class="reel-label">HÀNG ĐƠN VỊ</div>
+          <div class="reel-range">(Dải số: 0 – 9)</div>
+          <div class="reel-box" id="reel-2">0</div>
+          <button class="btn-stop" id="stop-2" onclick="stopReel(2)" disabled>⏹ DỪNG ĐƠN VỊ</button>
+        </div>
+      </div>
+
+      <div class="controls-main">
+        <button class="btn-spin-all" id="btn-spin" onclick="startSpinAll()">🎰 QUAY SỐ MAY MẮN</button>
+      </div>
+
+      <div class="result-banner" id="result-banner">
+        <div style="font-size:17px; color:#CBD5E1;">Bấm <strong>QUAY SỐ MAY MẮN</strong> để bắt đầu, sau đó bấm <strong>DỪNG</strong> từng lồng số!</div>
+      </div>
+    </div>
+
+    <div class="history-panel">
+      <div class="history-title">🏆 DANH SÁCH TRÚNG THƯỞNG</div>
+      <div class="winner-list" id="winner-list">
+        <div style="color:#94A3B8; font-size:13px;">Đang tải danh sách...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DÁN LINK WEB APP (/exec) CỦA GOOGLE APPS SCRIPT VÀO DÒNG DƯỚI ĐÂY:
+    const API_URL = "https://script.google.com/macros/s/DÁN_MÃ_TRIỂN_KHAI_CỦA_BẠN/exec";
+
+    const RANGES = [
+      [5, 6, 7, 8, 9],
+      [4, 5, 6, 7, 8, 9],
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    ];
+
+    let intervals = [null, null, null];
+    let currentDigits = [5, 4, 0];
+    let spinningState = [false, false, false];
+    let soundEnabled = true;
+
+    let audioCtx = null;
+    let spinMusicTimer = null;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle').innerText = soundEnabled ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
+      if (!soundEnabled) stopLotteryMusic();
+    }
+
+    function startLotteryMusic() {
+      if (!soundEnabled) return;
+      initAudio();
+      stopLotteryMusic();
+
+      const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 880.00, 739.99];
+      let step = 0;
+      spinMusicTimer = setInterval(() => {
+        if (!soundEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(melody[step % melody.length], now);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+        step++;
+      }, 140);
+    }
+
+    function stopLotteryMusic() {
+      if (spinMusicTimer) {
+        clearInterval(spinMusicTimer);
+        spinMusicTimer = null;
+      }
+    }
+
+    function playDigitLockSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.exponentialRampToValueAtTime(440, now + 0.18);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    function playWinFanfare() {
+      if (!soundEnabled) return;
+      initAudio();
+      const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+      const times = [0, 0.12, 0.24, 0.36, 0.55, 0.7];
+      notes.forEach((freq, idx) => {
+        const start = audioCtx.currentTime + times[idx];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.14, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.36);
+      });
+    }
+
+    function playBuzzSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.45);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.5);
+    }
+
+    function startSpinAll() {
+      const banner = document.getElementById('result-banner');
+      banner.className = 'result-banner';
+      banner.innerHTML = '<div style="font-size:18px; font-weight:700; color:#FDBA74;">🎲 Đang quay... Người quay hãy bấm DỪNG từng chữ số!</div>';
+
+      document.getElementById('btn-spin').disabled = true;
+      startLotteryMusic();
+
+      for (let i = 0; i < 3; i++) {
+        spinningState[i] = true;
+        document.getElementById(`reel-${i}`).classList.add('spinning'); document.getElementById(`stop-${i}`).disabled = false;
+
+        let idx = Math.floor(Math.random() * RANGES[i].length);
+        intervals[i] = setInterval(() => {
+          idx = (idx + 1) % RANGES[i].length;
+          currentDigits[i] = RANGES[i][idx];
+          document.getElementById(`reel-${i}`).innerText = currentDigits[i]; }, 55 + i * 10); } }  function stopReel(reelIndex) { if (!spinningState[reelIndex]) return;  clearInterval(intervals[reelIndex]); spinningState[reelIndex] = false;  const pool = RANGES[reelIndex]; const finalDigit = pool[Math.floor(Math.random() * pool.length)]; currentDigits[reelIndex] = finalDigit;  const box = document.getElementById(`reel-${reelIndex}`);
+      box.innerText = finalDigit;
+      box.classList.remove('spinning');
+      document.getElementById(`stop-${reelIndex}`).disabled = true;  playDigitLockSound();  if (!spinningState[0] && !spinningState[1] && !spinningState[2]) { stopLotteryMusic(); const drawnNumber = `${currentDigits[0]}${currentDigits[1]}${currentDigits[2]}`;
+        verifyDrawnResult(drawnNumber);
+      }
+    }
+
+    async function verifyDrawnResult(drawnNumber) {
+      const prizeName = document.getElementById('prize-select').value;
+      const banner = document.getElementById('result-banner');
+      banner.innerHTML = `<div style="font-size:18px;">⏳ Đang kiểm tra chủ nhân số <strong>${drawnNumber}</strong>...</div>`;
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'draw',
+            number: drawnNumber,
+            prize: prizeName
+          })
+        });
+        const res = await response.json();
+        document.getElementById('btn-spin').disabled = false;
+        loadDashboard();
+
+        if (res.outcome === 'ALREADY_WON') {
+          playBuzzSound();
+          banner.className = 'result-banner result-warning';
+          banner.innerHTML = `
+            <div style="font-size:22px; font-weight:900;">⚠️ SỐ ${res.number} ĐÃ NHẬN THƯỞNG Ở LƯỢT TRƯỚC!</div>
+            <div style="font-size:15px; margin-top:4px;">(${res.winner.hoTen} -${res.winner.maNV}) • Vui lòng bấm QUAY LẠI!</div>
+          `;
+        } else if (res.outcome === 'VOID_TICKET') {
+          playBuzzSound();
+          banner.className = 'result-banner result-warning';
+          banner.innerHTML = `
+            <div style="font-size:22px; font-weight:900;">🚫 SỐ ${res.number} LÀ PHIẾU HỦY (CHƯA CÓ NGƯỜI CHỌN)!</div>
+            <div style="font-size:15px; margin-top:4px;">Số thừa chưa phát cho CBNV • Vui lòng bấm QUAY LẠI!</div>
+          `;
+        } else if (res.outcome === 'WINNER') {
+          playWinFanfare();
+          launchConfetti();
+          banner.className = 'result-banner result-winner';
+          banner.innerHTML = `
+            <div style="font-size:14px; font-weight:800; letter-spacing:1.5px; color:#FEF08A;">🎉 CHÚC MỪNG CHỦ NHÂN ${res.prize} • SỐ ${res.number} 🎉</div>
+            <div style="font-size:32px; font-weight:900; margin:4px 0;">${res.winner.hoTen}</div>
+            <div style="font-size:16px; font-weight:700;">Mã NV: ${res.winner.maNV} •${res.winner.phongBan}</div>
+          `;
+        } else {
+          banner.innerHTML = `<div>${res.message}</div>`;
+        }
+      } catch (err) {
+        document.getElementById('btn-spin').disabled = false;
+        banner.innerHTML = `<div>Lỗi kết nối Sheet: ${err.message}</div>`; } }  async function loadDashboard() { try { const response = await fetch(`${API_URL}?action=dashboard`);
+        const data = await response.json();
+        document.getElementById('stat-picked').innerText = data.pickedCount;
+        document.getElementById('stat-unclaimed').innerText = data.unclaimedTickets;
+
+        const listEl = document.getElementById('winner-list');
+        if (!data.winners || !data.winners.length) {
+          listEl.innerHTML = '<div style="color:#94A3B8; font-size:13px;">Chưa có giải thưởng nào được quay.</div>';
+          return;
+        }
+        listEl.innerHTML = data.winners.map(w => `
+          <div class="winner-card">
+            <div class="winner-card-top">
+              <span class="winner-prize">${w.prize}</span>
+              <span class="winner-num">${w.number}</span>
+            </div>
+            <div class="winner-name">${w.hoTen} (${w.maNV})</div>
+            <div class="winner-dept">${w.phongBan}</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#F37021', '#0054A6', '#FDE047', '#38BDF8', '#FFFFFF'];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 7 + 4,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 4 + 3,
+        vx: Math.random() * 4 - 2
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+          p.y += p.vy;
+          p.x += p.vx;
+        });
+        frames++;
+        if (frames < 140) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    window.onload = loadDashboard;
+  </script>
+</body>
+</html>
