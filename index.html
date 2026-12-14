@@ -51,10 +51,37 @@
     .btn-primary:active:not(:disabled) { transform: scale(0.98); }
     .btn-orange { background: var(--hitc-orange); color: #fff; }
     .btn-outline { background: #EFF6FF; color: var(--hitc-blue); border: 1px solid #BFDBFE; margin-bottom: 12px; }
+    .btn-back { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; margin-top: 10px; }
+    .btn-back:hover { background: #E2E8F0; color: #1E293B; }
 
     .alert { padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; margin-top: 12px; line-height: 1.45; }
     .alert-error { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
-    .alert-warn { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
+
+    .emp-verify-box {
+      background: #F8FAFC; border: 2px solid #BFDBFE; border-radius: 14px;
+      padding: 18px 16px; text-align: center; margin-bottom: 16px;
+    }
+    .verify-tag {
+      display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1px;
+      color: var(--hitc-blue); background: #DBEAFE; padding: 3px 10px; border-radius: 12px; margin-bottom: 8px;
+    }
+    .verify-name { font-size: 22px; font-weight: 900; color: var(--hitc-dark); margin: 4px 0; }
+    .verify-meta { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+    .verify-note {
+      font-size: 12.5px; color: #C2410C; background: #FFF7ED;
+      padding: 8px 10px; border-radius: 8px; margin-top: 12px; line-height: 1.4;
+    }
+
+    .emp-mini-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: #9A3412;
+    }
+    .link-change {
+      background: #fff; border: 1px solid #FDBA74; color: #C2410C;
+      font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px;
+      cursor: pointer; white-space: nowrap;
+    }
 
     .ticket {
       background: linear-gradient(135deg, var(--hitc-blue), var(--hitc-dark));
@@ -99,15 +126,32 @@
   </div>
 
   <div class="container">
+    <!-- Bước 1: Nhập Mã NV -->
     <div id="step-login" class="card">
       <label for="maNV">NHẬP MÃ NHÂN VIÊN CỦA BẠN</label>
-      <input type="text" id="maNV" placeholder="Ví dụ: HITC001" autocomplete="off">
-      <button class="btn btn-primary" id="btn-check" onclick="checkEmployee()">KIỂM TRA & CHỌN SỐ</button>
+      <input type="text" id="maNV" placeholder="Ví dụ: B0755" autocomplete="off" onkeydown="if(event.key==='Enter') checkEmployee()">
+      <button class="btn btn-primary" id="btn-check" onclick="checkEmployee()">KIỂM TRA THÔNG TIN</button>
       <div id="login-msg"></div>
     </div>
 
+    <!-- Loading -->
     <div id="loading" class="card loader hidden">⏳ Đang đồng bộ dữ liệu HITC...</div>
 
+    <!-- Bước 1.5: Xác nhận Họ tên nhân viên -->
+    <div id="step-confirm" class="card hidden">
+      <div class="emp-verify-box">
+        <div class="verify-tag">XÁC NHẬN THÔNG TIN NHÂN SỰ</div>
+        <div class="verify-name" id="confirm-name">---</div>
+        <div class="verify-meta" id="confirm-meta">---</div>
+        <div class="verify-note">
+          Vui lòng kiểm tra đúng <strong>Họ và tên</strong> của bạn trước khi chọn số. Nếu nhập nhầm mã đồng nghiệp, hãy bấm quay lại.
+        </div>
+      </div>
+      <button class="btn btn-orange" onclick="proceedToPick()">✅ ĐÚNG TÊN TÔI — TIẾP TỤC CHỌN SỐ</button>
+      <button class="btn btn-back" onclick="resetToLogin()">⬅️ Không đúng — Nhập lại Mã NV</button>
+    </div>
+
+    <!-- Bước 2A: Đã có số -->
     <div id="step-ticket" class="card hidden">
       <div class="ticket">
         <div class="ticket-label">CON SỐ MAY MẮN CỦA BẠN</div>
@@ -121,12 +165,17 @@
       <p style="text-align:center; font-size:13px; color:var(--text-muted); margin-top:12px;">
         Hãy chụp màn hình vé này để đối chiếu khi quay thưởng trên sân khấu!
       </p>
+      <button class="btn btn-back" onclick="resetToLogin()">⬅️ Nhập nhầm mã? Tra cứu lại Mã NV khác</button>
     </div>
 
+    <!-- Bước 2B: Chưa chọn số -->
     <div id="step-pick" class="card hidden">
-      <div class="alert alert-warn" style="margin-top:0; margin-bottom:14px;">
-        👋 Xin chào <strong id="emp-name"></strong> (<span id="emp-code"></span>)!<br>
-        Bạn <strong>chưa chọn số may mắn</strong>. Hãy chọn ngay 1 số bên dưới:
+      <div class="emp-mini-bar">
+        <div>
+          <strong id="emp-name" style="font-size:14px;"></strong><br>
+          <span id="emp-code-dept" style="font-size:12px;"></span>
+        </div>
+        <button class="link-change" onclick="resetToLogin()">⬅️ Nhập lại mã</button>
       </div>
 
       <button class="btn btn-outline" onclick="pickRandomFromAvailable()">🎲 Chọn ngẫu nhiên 1 số may mắn hộ tôi</button>
@@ -153,8 +202,7 @@
   </div>
 
   <script>
-    // DÁN LINK WEB APP (/exec) CỦA GOOGLE APPS SCRIPT VÀO DÒNG DƯỚI ĐÂY:
-    const API_URL = "https://script.google.com/macros/s/DÁN_MÃ_TRIỂN_KHAI_CỦA_BẠN/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwxizzlghHUmP7qJGO-dv2AwvMjMMmbNrIh33ouj7MoPCJE6Njzx3ws3vJJh0l4Cdxsqg/exec";
 
     let currentEmp = null;
     let availableList = [];
@@ -168,6 +216,26 @@
 
     function showLoader(show) {
       document.getElementById('loading').classList.toggle('hidden', !show);
+    }
+
+    function resetToLogin() {
+      currentEmp = null;
+      availableList = [];
+      selectedNum = null;
+      activePrefix = 'ALL';
+      localStorage.removeItem('hitc_yep_manv');
+
+      document.getElementById('step-confirm').classList.add('hidden');
+      document.getElementById('step-pick').classList.add('hidden');
+      document.getElementById('step-ticket').classList.add('hidden');
+      document.getElementById('confirm-box').classList.add('hidden');
+      document.getElementById('login-msg').innerHTML = '';
+      document.getElementById('pick-msg').innerHTML = '';
+
+      document.getElementById('step-login').classList.remove('hidden');
+      const input = document.getElementById('maNV');
+      input.value = '';
+      input.focus();
     }
 
     async function checkEmployee() {
@@ -193,10 +261,9 @@
           localStorage.setItem('hitc_yep_manv', res.employee.maNV);
           renderTicket(res.employee, res.pickedNumber, res.pickedTime);
         } else if (res.status === 'NOT_PICKED') {
-          localStorage.setItem('hitc_yep_manv', res.employee.maNV);
           currentEmp = res.employee;
           availableList = res.availableNumbers;
-          renderPickScreen();
+          renderConfirmScreen();
         } else {
           msgBox.innerHTML = `<div class="alert alert-error">⛔ ${res.message}</div>`;
         }
@@ -207,23 +274,35 @@
       }
     }
 
+    function renderConfirmScreen() {
+      document.getElementById('step-login').classList.add('hidden');
+      document.getElementById('step-confirm').classList.remove('hidden');
+
+      document.getElementById('confirm-name').innerText = currentEmp.hoTen;
+      document.getElementById('confirm-meta').innerText = `Mã NV: ${currentEmp.maNV} • ${currentEmp.phongBan}`;
+    }
+
+    function proceedToPick() {
+      if (!currentEmp) return;
+      localStorage.setItem('hitc_yep_manv', currentEmp.maNV);
+      document.getElementById('step-confirm').classList.add('hidden');
+      document.getElementById('step-pick').classList.remove('hidden');
+
+      document.getElementById('emp-name').innerText = currentEmp.hoTen;
+      document.getElementById('emp-code-dept').innerText = `${currentEmp.maNV} • ${currentEmp.phongBan}`;
+      renderGrid();
+    }
+
     function renderTicket(emp, num, timeStr) {
       document.getElementById('step-login').classList.add('hidden');
+      document.getElementById('step-confirm').classList.add('hidden');
       document.getElementById('step-pick').classList.add('hidden');
       document.getElementById('step-ticket').classList.remove('hidden');
 
       document.getElementById('res-number').innerText = num;
       document.getElementById('res-name').innerText = emp.hoTen;
-      document.getElementById('res-code-dept').innerText = `${emp.maNV} •${emp.phongBan}`;
+      document.getElementById('res-code-dept').innerText = `${emp.maNV} • ${emp.phongBan}`;
       document.getElementById('res-time').innerText = timeStr ? `Thời gian chọn: ${timeStr}` : '';
-    }
-
-    function renderPickScreen() {
-      document.getElementById('step-login').classList.add('hidden');
-      document.getElementById('step-pick').classList.remove('hidden');
-      document.getElementById('emp-name').innerText = currentEmp.hoTen;
-      document.getElementById('emp-code').innerText = currentEmp.maNV;
-      renderGrid();
     }
 
     function filterPrefix(prefix, btn) {
