@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Chọn Số May Mắn YEP - HITC</title>
+  <style>
+    :root {
+      --hitc-blue: #0054A6;
+      --hitc-dark: #003366;
+      --hitc-orange: #F37021;
+      --bg-neutral: #F4F6F9;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg-neutral); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    .header {
+      width: 100%; background: linear-gradient(135deg, var(--hitc-dark), var(--hitc-blue));
+      color: #fff; text-align: center; padding: 26px 16px 34px;
+      border-bottom: 4px solid var(--hitc-orange);
+      box-shadow: 0 4px 16px rgba(0, 51, 102, 0.18);
+    }
+    .brand-badge {
+      display: inline-block; background: var(--hitc-orange); color: #fff;
+      font-weight: 800; font-size: 12px; letter-spacing: 1.5px;
+      padding: 4px 14px; border-radius: 20px; margin-bottom: 8px;
+    }
+    .header h1 { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; }
+    .header p { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+
+    .container { width: 100%; max-width: 480px; padding: 16px; margin-top: -20px; }
+    .card {
+      background: #fff; border-radius: 18px; padding: 22px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08); margin-bottom: 16px;
+    }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--hitc-dark); margin-bottom: 8px; }
+    input[type="text"] {
+      width: 100%; padding: 14px 16px; font-size: 16px; font-weight: 700;
+      border: 2px solid #CBD5E1; border-radius: 12px; text-transform: uppercase;
+      outline: none; transition: 0.2s;
+    }
+    input[type="text"]:focus { border-color: var(--hitc-blue); }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--hitc-blue); color: #fff; margin-top: 12px; }
+    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .btn-orange { background: var(--hitc-orange); color: #fff; }
+    .btn-outline { background: #EFF6FF; color: var(--hitc-blue); border: 1px solid #BFDBFE; margin-bottom: 12px; }
+
+    .alert { padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; margin-top: 12px; line-height: 1.45; }
+    .alert-error { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+    .alert-warn { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
+
+    .ticket {
+      background: linear-gradient(135deg, var(--hitc-blue), var(--hitc-dark));
+      color: #fff; border-radius: 18px; padding: 26px 20px; text-align: center;
+      position: relative; overflow: hidden; border: 2.5px solid var(--hitc-orange);
+    }
+    .ticket-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: #FDBA74; font-weight: 700; }
+    .ticket-number {
+      font-size: 64px; font-weight: 900; letter-spacing: 8px; margin: 14px 0;
+      color: #fff; text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      background: rgba(255,255,255,0.12); border-radius: 14px; padding: 8px 0;
+    }
+    .ticket-info { font-size: 14px; line-height: 1.6; border-top: 1px dashed rgba(255,255,255,0.3); padding-top: 12px; margin-top: 12px; }
+
+    .filter-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .tab-btn {
+      padding: 6px 12px; border-radius: 20px; border: 1px solid #CBD5E1;
+      background: #fff; font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--hitc-blue); color: #fff; border-color: var(--hitc-blue); }
+    .num-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      max-height: 310px; overflow-y: auto; padding: 4px;
+    }
+    .num-item {
+      padding: 12px 4px; text-align: center; border-radius: 10px;
+      background: #F8FAFC; border: 1.5px solid #E2E8F0;
+      font-size: 16px; font-weight: 800; color: var(--hitc-dark); cursor: pointer; transition: 0.15s;
+    }
+    .num-item:hover, .num-item.selected {
+      background: var(--hitc-orange); color: #fff; border-color: var(--hitc-orange);
+    }
+    .hidden { display: none !important; }
+    .loader { text-align: center; padding: 20px; font-weight: 700; color: var(--hitc-blue); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand-badge">HITC YEAR END PARTY</div>
+    <h1>BỐC THĂM MAY MẮN</h1>
+    <p>Mỗi CBNV chọn duy nhất 01 con số may mắn</p>
+  </div>
+
+  <div class="container">
+    <div id="step-login" class="card">
+      <label for="maNV">NHẬP MÃ NHÂN VIÊN CỦA BẠN</label>
+      <input type="text" id="maNV" placeholder="Ví dụ: HITC001" autocomplete="off">
+      <button class="btn btn-primary" id="btn-check" onclick="checkEmployee()">KIỂM TRA & CHỌN SỐ</button>
+      <div id="login-msg"></div>
+    </div>
+
+    <div id="loading" class="card loader hidden">⏳ Đang đồng bộ dữ liệu HITC...</div>
+
+    <div id="step-ticket" class="card hidden">
+      <div class="ticket">
+        <div class="ticket-label">CON SỐ MAY MẮN CỦA BẠN</div>
+        <div class="ticket-number" id="res-number">---</div>
+        <div class="ticket-info">
+          <div style="font-size:17px; font-weight:800;" id="res-name"></div>
+          <div id="res-code-dept"></div>
+          <div style="font-size:12px; opacity:0.8; margin-top:4px;" id="res-time"></div>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:13px; color:var(--text-muted); margin-top:12px;">
+        Hãy chụp màn hình vé này để đối chiếu khi quay thưởng trên sân khấu!
+      </p>
+    </div>
+
+    <div id="step-pick" class="card hidden">
+      <div class="alert alert-warn" style="margin-top:0; margin-bottom:14px;">
+        👋 Xin chào <strong id="emp-name"></strong> (<span id="emp-code"></span>)!<br>
+        Bạn <strong>chưa chọn số may mắn</strong>. Hãy chọn ngay 1 số bên dưới:
+      </div>
+
+      <button class="btn btn-outline" onclick="pickRandomFromAvailable()">🎲 Chọn ngẫu nhiên 1 số may mắn hộ tôi</button>
+
+      <div class="filter-tabs" id="prefix-tabs">
+        <button class="tab-btn active" onclick="filterPrefix('ALL', this)">Tất cả</button>
+        <button class="tab-btn" onclick="filterPrefix('5', this)">Đầu 5xx</button>
+        <button class="tab-btn" onclick="filterPrefix('6', this)">Đầu 6xx</button>
+        <button class="tab-btn" onclick="filterPrefix('7', this)">Đầu 7xx</button>
+        <button class="tab-btn" onclick="filterPrefix('8', this)">Đầu 8xx</button>
+        <button class="tab-btn" onclick="filterPrefix('9', this)">Đầu 9xx</button>
+      </div>
+
+      <div class="num-grid" id="num-grid"></div>
+
+      <div id="confirm-box" class="hidden" style="margin-top:16px; border-top:1px solid #E2E8F0; padding-top:14px;">
+        <p style="text-align:center; font-size:14px; margin-bottom:10px;">
+          Bạn đang chọn số: <strong style="font-size:22px; color:var(--hitc-orange);" id="chosen-preview"></strong>
+        </p>
+        <button class="btn btn-orange" id="btn-confirm" onclick="confirmSelection()">✅ XÁC NHẬN CHỐT SỐ NÀY</button>
+      </div>
+      <div id="pick-msg"></div>
+    </div>
+  </div>
+
+  <script>
+    // DÁN LINK WEB APP (/exec) CỦA GOOGLE APPS SCRIPT VÀO DÒNG DƯỚI ĐÂY:
+    const API_URL = "https://script.google.com/macros/s/DÁN_MÃ_TRIỂN_KHAI_CỦA_BẠN/exec";
+
+    let currentEmp = null;
+    let availableList = [];
+    let selectedNum = null;
+    let activePrefix = 'ALL';
+
+    window.onload = function() {
+      const savedCode = localStorage.getItem('hitc_yep_manv');
+      if (savedCode) document.getElementById('maNV').value = savedCode;
+    };
+
+    function showLoader(show) {
+      document.getElementById('loading').classList.toggle('hidden', !show);
+    }
+
+    async function checkEmployee() {
+      const maNV = document.getElementById('maNV').value.trim();
+      const msgBox = document.getElementById('login-msg');
+      const btn = document.getElementById('btn-check');
+      msgBox.innerHTML = '';
+
+      if (!maNV) {
+        msgBox.innerHTML = '<div class="alert alert-error">Vui lòng nhập Mã nhân viên!</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      showLoader(true);
+      try {
+        const response = await fetch(`${API_URL}?action=check&maNV=${encodeURIComponent(maNV)}`);
+        const res = await response.json();
+        showLoader(false);
+        btn.disabled = false;
+
+        if (res.status === 'ALREADY_PICKED') {
+          localStorage.setItem('hitc_yep_manv', res.employee.maNV);
+          renderTicket(res.employee, res.pickedNumber, res.pickedTime);
+        } else if (res.status === 'NOT_PICKED') {
+          localStorage.setItem('hitc_yep_manv', res.employee.maNV);
+          currentEmp = res.employee;
+          availableList = res.availableNumbers;
+          renderPickScreen();
+        } else {
+          msgBox.innerHTML = `<div class="alert alert-error">⛔ ${res.message}</div>`;
+        }
+      } catch (err) {
+        showLoader(false);
+        btn.disabled = false;
+        msgBox.innerHTML = `<div class="alert alert-error">Lỗi kết nối máy chủ: ${err.message}</div>`;
+      }
+    }
+
+    function renderTicket(emp, num, timeStr) {
+      document.getElementById('step-login').classList.add('hidden');
+      document.getElementById('step-pick').classList.add('hidden');
+      document.getElementById('step-ticket').classList.remove('hidden');
+
+      document.getElementById('res-number').innerText = num;
+      document.getElementById('res-name').innerText = emp.hoTen;
+      document.getElementById('res-code-dept').innerText = `${emp.maNV} •${emp.phongBan}`;
+      document.getElementById('res-time').innerText = timeStr ? `Thời gian chọn: ${timeStr}` : '';
+    }
+
+    function renderPickScreen() {
+      document.getElementById('step-login').classList.add('hidden');
+      document.getElementById('step-pick').classList.remove('hidden');
+      document.getElementById('emp-name').innerText = currentEmp.hoTen;
+      document.getElementById('emp-code').innerText = currentEmp.maNV;
+      renderGrid();
+    }
+
+    function filterPrefix(prefix, btn) {
+      activePrefix = prefix;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('num-grid');
+      grid.innerHTML = '';
+      const filtered = activePrefix === 'ALL'
+        ? availableList
+        : availableList.filter(n => n.startsWith(activePrefix));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:20px; color:#64748B;">Đã hết số ở đầu số này!</div>';
+        return;
+      }
+
+      filtered.forEach(num => {
+        const div = document.createElement('div');
+        div.className = 'num-item' + (selectedNum === num ? ' selected' : '');
+        div.innerText = num;
+        div.onclick = () => selectNumber(num);
+        grid.appendChild(div);
+      });
+    }
+
+    function selectNumber(num) {
+      selectedNum = num;
+      document.getElementById('chosen-preview').innerText = num;
+      document.getElementById('confirm-box').classList.remove('hidden');
+      renderGrid();
+    }
+
+    function pickRandomFromAvailable() {
+      if (!availableList.length) return;
+      const rand = availableList[Math.floor(Math.random() * availableList.length)];
+      activePrefix = 'ALL';
+      document.querySelectorAll('.tab-btn').forEach((b, idx) => b.classList.toggle('active', idx === 0));
+      selectNumber(rand);
+    }
+
+    async function confirmSelection() {
+      if (!selectedNum || !currentEmp) return;
+      const pickMsg = document.getElementById('pick-msg');
+      const btn = document.getElementById('btn-confirm');
+      pickMsg.innerHTML = '';
+      btn.disabled = true;
+      showLoader(true);
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'claim',
+            maNV: currentEmp.maNV,
+            number: selectedNum
+          })
+        });
+        const res = await response.json();
+        showLoader(false);
+        btn.disabled = false;
+
+        if (res.status === 'SUCCESS' || res.status === 'ALREADY_PICKED') {
+          renderTicket(res.employee, res.pickedNumber, res.pickedTime);
+        } else if (res.status === 'TAKEN') {
+          pickMsg.innerHTML = `<div class="alert alert-error">${res.message}</div>`;
+          availableList = availableList.filter(n => n !== selectedNum);
+          selectedNum = null;
+          document.getElementById('confirm-box').classList.add('hidden');
+          renderGrid();
+        } else {
+          pickMsg.innerHTML = `<div class="alert alert-error">${res.message}</div>`;
+        }
+      } catch (err) {
+        showLoader(false);
+        btn.disabled = false;
+        pickMsg.innerHTML = `<div class="alert alert-error">Lỗi kết nối: ${err.message}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>
