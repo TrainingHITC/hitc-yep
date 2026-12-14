@@ -3,67 +3,137 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quay Số May Mắn YEP - HITC</title>
+  <title>Quay Số Lộc Xuân YEP - HITC</title>
   <style>
     :root {
       --hitc-blue: #0054A6;
-      --hitc-navy: #00264D;
+      --hitc-navy: #001D3D;
       --hitc-orange: #F37021;
       --hitc-orange-glow: #FF8C42;
-      --neutral-gray: #94A3B8;
+      --tet-gold: #FACC15;
+      --tet-gold-soft: #FDE68A;
+      --neutral-gray: #CBD5E1;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body {
-      background: radial-gradient(circle at top, #004B93 0%, var(--hitc-navy) 75%);
-      color: #fff; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
+      background: radial-gradient(circle at 50% 18%, #0054A6 0%, #002B5B 52%, var(--hitc-navy) 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
     }
+
+    body::before {
+      content: "";
+      position: fixed; inset: 0; opacity: 0.08; pointer-events: none; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='34' fill='none' stroke='%23FDE68A' stroke-width='1.5'/%3E%3Ccircle cx='40' cy='40' r='22' fill='none' stroke='%23F37021' stroke-width='1.5'/%3E%3Cpath d='M40 6v12M40 62v12M6 40h12M62 40h12' stroke='%23FDE68A' stroke-width='1.5'/%3E%3C/svg%3E");
+    }
+
     canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
 
+    .stage-petals { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .s-petal {
+      position: absolute; top: -20px; border-radius: 150% 0 150% 0;
+      opacity: 0.65; animation: stageFall linear infinite;
+    }
+    @keyframes stageFall {
+      0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(105vh) rotate(360deg) translateX(40px); opacity: 0; }
+    }
+
+    .stage-lantern {
+      position: fixed; top: 68px; width: 62px; pointer-events: none; z-index: 5;
+      transform-origin: top center;
+      animation: lanternSway 3.5s ease-in-out infinite alternate;
+    }
+    .sl-left { left: 16px; }
+    .sl-right { right: 16px; animation-delay: 1.5s; }
+    @keyframes lanternSway {
+      from { transform: rotate(-4deg); }
+      to { transform: rotate(4deg); }
+    }
+
     .topbar {
+      position: relative; z-index: 10;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 36px; background: rgba(0, 20, 45, 0.65);
-      border-bottom: 2px solid rgba(243, 112, 33, 0.6);
+      padding: 15px 36px;
+      background: rgba(0, 18, 42, 0.78);
+      border-bottom: 3px solid var(--hitc-orange);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.35);
     }
     .logo-area { display: flex; align-items: center; gap: 14px; }
     .logo-box {
-      background: var(--hitc-orange); color: #fff; font-weight: 900; font-size: 22px;
+      background: linear-gradient(135deg, var(--hitc-orange), #EA580C);
+      border: 1.5px solid var(--tet-gold-soft);
+      color: #fff; font-weight: 900; font-size: 22px;
       padding: 6px 16px; border-radius: 8px; letter-spacing: 1px;
     }
-    .event-title { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
-    .stats-bar { display: flex; gap: 16px; align-items: center; font-size: 14px; }
-    .stat-pill { background: rgba(255,255,255,0.1); padding: 6px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.18); }
+    .event-title { font-size: 21px; font-weight: 900; letter-spacing: 0.8px; }
+    .event-sub { font-size: 12px; color: var(--tet-gold-soft); font-weight: 700; letter-spacing: 1px; }
+    .stats-bar { display: flex; gap: 14px; align-items: center; font-size: 14px; }
+    .stat-pill {
+      background: rgba(255,255,255,0.1); padding: 6px 16px; border-radius: 20px;
+      border: 1px solid rgba(253, 230, 138, 0.3);
+    }
     .sound-btn {
-      background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(243, 112, 33, 0.25); color: var(--tet-gold-soft);
+      border: 1.5px solid var(--hitc-orange);
       padding: 6px 16px; border-radius: 20px; cursor: pointer; font-weight: 700;
     }
 
     .stage {
-      flex: 1; display: grid; grid-template-columns: 1fr 360px; gap: 28px;
-      max-width: 1440px; width: 100%; margin: 0 auto; padding: 28px 36px;
+      position: relative; z-index: 4;
+      flex: 1; display: grid; grid-template-columns: 1fr 365px; gap: 28px;
+      max-width: 1440px; width: 100%; margin: 0 auto; padding: 26px 48px;
     }
 
     .machine-panel {
-      background: rgba(255, 255, 255, 0.06); border: 2px solid rgba(255, 255, 255, 0.15);
-      border-radius: 26px; padding: 32px; display: flex; flex-direction: column;
-      align-items: center; justify-content: space-between; backdrop-filter: blur(10px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
-    }
-    .prize-selector { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .prize-selector select {
-      background: #fff; color: var(--hitc-navy); font-size: 19px; font-weight: 800;
-      padding: 10px 24px; border-radius: 12px; border: 2.5px solid var(--hitc-orange); outline: none;
+      position: relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(0, 29, 61, 0.55) 100%);
+      border: 2px solid rgba(250, 204, 21, 0.45);
+      border-radius: 26px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(243, 112, 33, 0.12);
     }
 
-    .reels-wrapper { display: flex; gap: 28px; margin: 16px 0; }
+    .corner-branch-left { position: absolute; top: 8px; left: 10px; width: 115px; pointer-events: none; opacity: 0.92; }
+    .corner-branch-right { position: absolute; top: 8px; right: 10px; width: 115px; pointer-events: none; opacity: 0.92; transform: scaleX(-1); }
+
+    .prize-selector {
+      position: relative; z-index: 2;
+      display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+    }
+    .prize-selector select {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFBEB 100%);
+      color: var(--hitc-navy); font-size: 19px; font-weight: 900;
+      padding: 10px 24px; border-radius: 12px;
+      border: 2.5px solid var(--tet-gold);
+      box-shadow: 0 4px 15px rgba(250, 204, 21, 0.25);
+      outline: none;
+    }
+
+    .reels-wrapper { display: flex; gap: 28px; margin: 14px 0; position: relative; z-index: 2; }
     .reel-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .reel-label { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; color: #FDBA74; text-transform: uppercase; }
+    .reel-label { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; color: var(--tet-gold-soft); text-transform: uppercase; }
     .reel-range { font-size: 12px; color: var(--neutral-gray); margin-top: -8px; }
     .reel-box {
-      width: 185px; height: 225px; background: linear-gradient(180deg, #E2E8F0 0%, #FFFFFF 20%, #FFFFFF 80%, #CBD5E1 100%);
-      border-radius: 22px; border: 5px solid var(--hitc-orange);
+      width: 185px; height: 225px;
+      background: linear-gradient(180deg, #E2E8F0 0%, #FFFFFF 18%, #FFFDF7 82%, #CBD5E1 100%);
+      border-radius: 22px;
+      border: 5px solid var(--hitc-orange);
+      outline: 2px solid var(--tet-gold);
       display: flex; align-items: center; justify-content: center;
       font-size: 135px; font-weight: 900; color: var(--hitc-navy);
-      box-shadow: inset 0 8px 16px rgba(0,0,0,0.2), 0 12px 28px rgba(243, 112, 33, 0.35);
+      box-shadow: inset 0 8px 16px rgba(0,0,0,0.2), 0 12px 30px rgba(243, 112, 33, 0.4);
       user-select: none;
     }
     .reel-box.spinning {
@@ -71,50 +141,59 @@
       animation: pulseGlow 0.4s infinite alternate;
     }
     @keyframes pulseGlow {
-      from { box-shadow: inset 0 8px 16px rgba(0,0,0,0.2), 0 0 15px rgba(243, 112, 33, 0.4); }
-      to { box-shadow: inset 0 8px 16px rgba(0,0,0,0.2), 0 0 38px rgba(243, 112, 33, 0.95); }
+      from { box-shadow: inset 0 8px 16px rgba(0,0,0,0.2), 0 0 15px rgba(250, 204, 21, 0.5); }
+      to { box-shadow: inset 0 8px 16px rgba(0,0,0,0.2), 0 0 42px rgba(243, 112, 33, 0.95); }
     }
 
     .btn-stop {
-      width: 185px; padding: 13px; border-radius: 12px; border: none;
-      background: #EF4444; color: #fff; font-size: 16px; font-weight: 800;
+      width: 185px; padding: 13px; border-radius: 12px; border: 1.5px solid #FCA5A5;
+      background: linear-gradient(180deg, #EF4444, #DC2626);
+      color: #fff; font-size: 16px; font-weight: 800;
       cursor: pointer; transition: 0.15s; box-shadow: 0 4px 14px rgba(239,68,68,0.45);
     }
     .btn-stop:disabled {
       background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.35);
-      box-shadow: none; cursor: not-allowed;
+      border-color: transparent; box-shadow: none; cursor: not-allowed;
     }
-    .btn-stop:not(:disabled):hover { transform: translateY(-2px); background: #DC2626; }
+    .btn-stop:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.08); }
 
-    .controls-main { margin-top: 18px; }
+    .controls-main { margin-top: 16px; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .btn-spin-all {
-      padding: 18px 54px; border-radius: 50px; border: none;
+      padding: 18px 54px; border-radius: 50px;
+      border: 2px solid var(--tet-gold-soft);
       background: linear-gradient(135deg, var(--hitc-orange), #EA580C);
       color: #fff; font-size: 21px; font-weight: 900; letter-spacing: 1px;
-      cursor: pointer; box-shadow: 0 10px 28px rgba(243, 112, 33, 0.55); transition: 0.2s;
+      cursor: pointer; box-shadow: 0 10px 30px rgba(243, 112, 33, 0.6); transition: 0.2s;
     }
     .btn-spin-all:hover:not(:disabled) { transform: scale(1.04); }
     .btn-spin-all:disabled { opacity: 0.5; cursor: not-allowed; }
+    .remote-hint {
+      font-size: 12px; color: var(--tet-gold-soft); opacity: 0.85;
+      background: rgba(0, 0, 0, 0.25); padding: 4px 14px; border-radius: 12px;
+    }
 
     .result-banner {
-      width: 100%; min-height: 120px; margin-top: 22px; border-radius: 18px;
+      width: 100%; min-height: 120px; margin-top: 16px; border-radius: 18px;
       padding: 20px 24px; text-align: center; display: flex; flex-direction: column;
       align-items: center; justify-content: center; transition: 0.3s;
-      background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0, 18, 42, 0.45); border: 1px solid rgba(253, 230, 138, 0.25);
     }
     .result-winner {
-      background: linear-gradient(135deg, rgba(243,112,33,0.96), rgba(217,70,0,0.96));
-      border: 2.5px solid #FDE047; box-shadow: 0 0 35px rgba(243, 112, 33, 0.65);
+      background: linear-gradient(135deg, rgba(243,112,33,0.97), rgba(194,65,12,0.97));
+      border: 3px solid var(--tet-gold);
+      box-shadow: 0 0 40px rgba(250, 204, 21, 0.65);
     }
-    .result-warning { background: rgba(185, 28, 28, 0.88); border: 2px solid #FCA5A5; }
+    .result-warning { background: rgba(185, 28, 28, 0.9); border: 2px solid #FCA5A5; }
 
     .history-panel {
-      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(0, 18, 42, 0.55);
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
       border-radius: 22px; padding: 22px; display: flex; flex-direction: column;
+      backdrop-filter: blur(8px);
     }
     .history-title {
-      font-size: 16px; font-weight: 800; color: var(--hitc-orange-glow);
-      border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 12px; margin-bottom: 12px;
+      font-size: 16px; font-weight: 800; color: var(--tet-gold);
+      border-bottom: 1px solid rgba(253, 230, 138, 0.25); padding-bottom: 12px; margin-bottom: 12px;
     }
     .winner-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; max-height: 540px; }
     .winner-card {
@@ -122,32 +201,89 @@
       padding: 10px 14px; border-radius: 10px;
     }
     .winner-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .winner-num { background: var(--hitc-orange); color: #fff; font-weight: 900; padding: 2px 10px; border-radius: 6px; font-size: 16px; }
-    .winner-prize { font-size: 11px; font-weight: 700; color: #FDBA74; text-transform: uppercase; }
+    .winner-num {
+      background: linear-gradient(135deg, var(--hitc-orange), #EA580C);
+      border: 1px solid var(--tet-gold-soft);
+      color: #fff; font-weight: 900; padding: 2px 10px; border-radius: 6px; font-size: 16px;
+    }
+    .winner-prize { font-size: 11px; font-weight: 700; color: var(--tet-gold-soft); text-transform: uppercase; }
     .winner-name { font-size: 14px; font-weight: 700; }
     .winner-dept { font-size: 12px; color: #CBD5E1; }
   </style>
 </head>
 <body>
+  <audio id="audio-spin" src="nhac-quay.mp3" loop preload="auto"></audio>
+  <audio id="audio-win" src="nhac-trung.mp3" preload="auto"></audio>
+  <audio id="audio-stop" src="nhac-dung.mp3" preload="auto"></audio>
+  <audio id="audio-buzz" src="nhac-loi.mp3" preload="auto"></audio>
+
   <canvas id="confetti"></canvas>
+  <div class="stage-petals" id="stage-petals"></div>
+
+  <svg class="stage-lantern sl-left" viewBox="0 0 64 104" fill="none">
+    <line x1="32" y1="0" x2="32" y2="16" stroke="#FDE68A" stroke-width="2.5"/>
+    <rect x="20" y="14" width="24" height="6" rx="2" fill="#FACC15"/>
+    <ellipse cx="32" cy="44" rx="24" ry="26" fill="#F37021" stroke="#FDE68A" stroke-width="2"/>
+    <ellipse cx="32" cy="44" rx="13" ry="26" fill="none" stroke="#FDE68A" stroke-width="1.2" opacity="0.7"/>
+    <text x="32" y="49" text-anchor="middle" fill="#FEF08A" font-size="14" font-weight="900">LỘC</text>
+    <rect x="20" y="68" width="24" height="6" rx="2" fill="#FACC15"/>
+    <line x1="26" y1="74" x2="24" y2="98" stroke="#FDE68A" stroke-width="2"/>
+    <line x1="32" y1="74" x2="32" y2="102" stroke="#FACC15" stroke-width="2.5"/>
+    <line x1="38" y1="74" x2="40" y2="98" stroke="#FDE68A" stroke-width="2"/>
+  </svg>
+
+  <svg class="stage-lantern sl-right" viewBox="0 0 64 104" fill="none">
+    <line x1="32" y1="0" x2="32" y2="16" stroke="#FDE68A" stroke-width="2.5"/>
+    <rect x="20" y="14" width="24" height="6" rx="2" fill="#FACC15"/>
+    <ellipse cx="32" cy="44" rx="24" ry="26" fill="#F37021" stroke="#FDE68A" stroke-width="2"/>
+    <ellipse cx="32" cy="44" rx="13" ry="26" fill="none" stroke="#FDE68A" stroke-width="1.2" opacity="0.7"/>
+    <text x="32" y="49" text-anchor="middle" fill="#FEF08A" font-size="14" font-weight="900">XUÂN</text>
+    <rect x="20" y="68" width="24" height="6" rx="2" fill="#FACC15"/>
+    <line x1="26" y1="74" x2="24" y2="98" stroke="#FDE68A" stroke-width="2"/>
+    <line x1="32" y1="74" x2="32" y2="102" stroke="#FACC15" stroke-width="2.5"/>
+    <line x1="38" y1="74" x2="40" y2="98" stroke="#FDE68A" stroke-width="2"/>
+  </svg>
 
   <div class="topbar">
     <div class="logo-area">
       <div class="logo-box">HITC</div>
-      <div class="event-title">YEAR END PARTY • QUAY SỐ MAY MẮN</div>
+      <div>
+        <div class="event-title">YEAR END PARTY • QUAY SỐ LỘC XUÂN</div>
+        <div class="event-sub">🌸 CHÀO XUÂN MỚI • VẠN SỰ NHƯ Ý • KHỞI SẮC THÀNH CÔNG 🌸</div>
+      </div>
     </div>
     <div class="stats-bar">
-      <div class="stat-pill">Đã chọn: <strong id="stat-picked">-</strong>/300</div>
+      <div class="stat-pill">Đã nhận số: <strong id="stat-picked">-</strong>/300</div>
       <div class="stat-pill">Phiếu thừa/Hủy: <strong id="stat-unclaimed">-</strong></div>
-      <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">🔊 Âm thanh: BẬT</button>
+      <button class="sound-btn" id="sound-toggle" onclick="toggleSound(); this.blur();">🔊 Âm thanh: BẬT</button>
     </div>
   </div>
 
   <div class="stage">
     <div class="machine-panel">
+      <svg class="corner-branch-left" viewBox="0 0 120 100" fill="none">
+        <path d="M0 10 Q45 25 85 55 Q60 65 40 85" stroke="#B45309" stroke-width="3.5" fill="none"/>
+        <circle cx="85" cy="55" r="11" fill="#FACC15"/>
+        <circle cx="85" cy="55" r="3.5" fill="#EA580C"/>
+        <circle cx="40" cy="85" r="9" fill="#FDE047"/>
+        <circle cx="40" cy="85" r="3" fill="#EA580C"/>
+        <circle cx="48" cy="28" r="10" fill="#FACC15"/>
+        <circle cx="48" cy="28" r="3" fill="#EA580C"/>
+      </svg>
+
+      <svg class="corner-branch-right" viewBox="0 0 120 100" fill="none">
+        <path d="M0 10 Q45 25 85 55 Q60 65 40 85" stroke="#B45309" stroke-width="3.5" fill="none"/>
+        <circle cx="85" cy="55" r="11" fill="#FDA4AF"/>
+        <circle cx="85" cy="55" r="3.5" fill="#FACC15"/>
+        <circle cx="40" cy="85" r="9" fill="#FDBA74"/>
+        <circle cx="40" cy="85" r="3" fill="#FACC15"/>
+        <circle cx="48" cy="28" r="10" fill="#FDA4AF"/>
+        <circle cx="48" cy="28" r="3" fill="#FACC15"/>
+      </svg>
+
       <div class="prize-selector">
-        <span style="font-weight:700; color:#CBD5E1;">HẠNG MỤC GIẢI:</span>
-        <select id="prize-select">
+        <span style="font-weight:800; color:var(--tet-gold-soft);">🧧 HẠNG MỤC GIẢI:</span>
+        <select id="prize-select" onchange="this.blur()">
           <option value="GIẢI KHUYẾN KHÍCH">GIẢI KHUYẾN KHÍCH</option>
           <option value="GIẢI BA">GIẢI BA</option>
           <option value="GIẢI NHÌ">GIẢI NHÌ</option>
@@ -161,35 +297,36 @@
           <div class="reel-label">HÀNG TRĂM</div>
           <div class="reel-range">(Dải số: 5 – 9)</div>
           <div class="reel-box" id="reel-0">5</div>
-          <button class="btn-stop" id="stop-0" onclick="stopReel(0)" disabled>⏹ DỪNG TRĂM</button>
+          <button class="btn-stop" id="stop-0" onclick="stopReel(0); this.blur();" disabled>⏹ DỪNG TRĂM</button>
         </div>
 
         <div class="reel-col">
           <div class="reel-label">HÀNG CHỤC</div>
           <div class="reel-range">(Dải số: 4 – 9)</div>
           <div class="reel-box" id="reel-1">4</div>
-          <button class="btn-stop" id="stop-1" onclick="stopReel(1)" disabled>⏹ DỪNG CHỤC</button>
+          <button class="btn-stop" id="stop-1" onclick="stopReel(1); this.blur();" disabled>⏹ DỪNG CHỤC</button>
         </div>
 
         <div class="reel-col">
           <div class="reel-label">HÀNG ĐƠN VỊ</div>
           <div class="reel-range">(Dải số: 0 – 9)</div>
           <div class="reel-box" id="reel-2">0</div>
-          <button class="btn-stop" id="stop-2" onclick="stopReel(2)" disabled>⏹ DỪNG ĐƠN VỊ</button>
+          <button class="btn-stop" id="stop-2" onclick="stopReel(2); this.blur();" disabled>⏹ DỪNG ĐƠN VỊ</button>
         </div>
       </div>
 
       <div class="controls-main">
-        <button class="btn-spin-all" id="btn-spin" onclick="startSpinAll()">🎰 QUAY SỐ MAY MẮN</button>
+        <button class="btn-spin-all" id="btn-spin" onclick="startSpinAll(); this.blur();">🎰 QUAY SỐ LỘC XUÂN</button>
+        <div class="remote-hint">🎮 Hỗ trợ bút trình chiếu: Bấm nút <strong>Tiến (Next)</strong> lần lượt để Quay & Dừng từng số</div>
       </div>
 
       <div class="result-banner" id="result-banner">
-        <div style="font-size:17px; color:#CBD5E1;">Bấm <strong>QUAY SỐ MAY MẮN</strong> để bắt đầu, sau đó bấm <strong>DỪNG</strong> từng lồng số!</div>
+        <div style="font-size:17px; color:var(--tet-gold-soft);">Bấm <strong>QUAY SỐ LỘC XUÂN</strong> (hoặc nút Tiến trên bút trình chiếu) để bắt đầu!</div>
       </div>
     </div>
 
     <div class="history-panel">
-      <div class="history-title">🏆 DANH SÁCH TRÚNG THƯỞNG</div>
+      <div class="history-title">🏆 BẢNG VÀNG LỘC XUÂN HITC</div>
       <div class="winner-list" id="winner-list">
         <div style="color:#94A3B8; font-size:13px;">Đang tải danh sách...</div>
       </div>
@@ -209,9 +346,58 @@
     let currentDigits = [5, 4, 0];
     let spinningState = [false, false, false];
     let soundEnabled = true;
+    let lastTriggerTime = 0;
 
     let audioCtx = null;
     let spinMusicTimer = null;
+
+    // --- ĐIỀU KHIỂN BẰNG BÚT TRÌNH CHIẾU (Nút Next / PageDown / ArrowRight / Space) ---
+    document.addEventListener('keydown', function(e) {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+      const triggerKeys = ['PageDown', 'ArrowRight', 'ArrowDown', 'Space', 'Enter'];
+      if (!triggerKeys.includes(e.key) && e.code !== 'Space') return;
+
+      e.preventDefault();
+      if (document.activeElement) document.activeElement.blur();
+
+      // Chống nhấn đúp khi nút bút trình chiếu bị nảy (400ms)
+      const now = Date.now();
+      if (now - lastTriggerTime < 400) return;
+      lastTriggerTime = now;
+
+      // Kiểm tra xem có lồng nào đang quay không -> Dừng lần lượt Trăm -> Chục -> Đơn vị
+      if (spinningState[0]) {
+        stopReel(0);
+      } else if (spinningState[1]) {
+        stopReel(1);
+      } else if (spinningState[2]) {
+        stopReel(2);
+      } else {
+        // Nếu cả 3 lồng đều đang đứng yên và nút Quay đang mở -> Bắt đầu lượt quay mới
+        const spinBtn = document.getElementById('btn-spin');
+        if (spinBtn && !spinBtn.disabled) {
+          startSpinAll();
+        }
+      }
+    });
+
+    function initStagePetals() {
+      const container = document.getElementById('stage-petals');
+      const colors = ['#FACC15', '#FDE047', '#FDBA74', '#FDA4AF'];
+      for (let i = 0; i < 22; i++) {
+        const p = document.createElement('div');
+        p.className = 's-petal';
+        const size = Math.random() * 9 + 7;
+        p.style.width = `${size}px`;
+        p.style.height = `${size * 0.7}px`;
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.background = colors[i % colors.length];
+        p.style.animationDuration = `${Math.random() * 7 + 8}s`;
+        p.style.animationDelay = `${Math.random() * 8}s`;
+        container.appendChild(p);
+      }
+    }
 
     function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -221,14 +407,32 @@
     function toggleSound() {
       soundEnabled = !soundEnabled;
       document.getElementById('sound-toggle').innerText = soundEnabled ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
-      if (!soundEnabled) stopLotteryMusic();
+      if (!soundEnabled) {
+        stopLotteryMusic();
+        ['audio-win', 'audio-stop', 'audio-buzz'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) { el.pause(); el.currentTime = 0; }
+        });
+      }
     }
 
-    function startLotteryMusic() {
+    function playCustomOrFallback(audioId, fallbackFn) {
       if (!soundEnabled) return;
-      initAudio();
-      stopLotteryMusic();
+      const el = document.getElementById(audioId);
+      if (el) {
+        el.currentTime = 0;
+        const p = el.play();
+        if (p !== undefined) {
+          p.catch(() => { if (fallbackFn) fallbackFn(); });
+          return;
+        }
+      }
+      if (fallbackFn) fallbackFn();
+    }
 
+    function startSynthMusic() {
+      initAudio();
+      if (spinMusicTimer) clearInterval(spinMusicTimer);
       const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 880.00, 739.99];
       let step = 0;
       spinMusicTimer = setInterval(() => {
@@ -248,7 +452,16 @@
       }, 140);
     }
 
+    function startLotteryMusic() {
+      playCustomOrFallback('audio-spin', startSynthMusic);
+    }
+
     function stopLotteryMusic() {
+      const spinEl = document.getElementById('audio-spin');
+      if (spinEl) {
+        spinEl.pause();
+        spinEl.currentTime = 0;
+      }
       if (spinMusicTimer) {
         clearInterval(spinMusicTimer);
         spinMusicTimer = null;
@@ -256,63 +469,66 @@
     }
 
     function playDigitLockSound() {
-      if (!soundEnabled) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, now);
-      osc.frequency.exponentialRampToValueAtTime(440, now + 0.18);
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.2);
+      playCustomOrFallback('audio-stop', () => {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.18);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      });
     }
 
     function playWinFanfare() {
-      if (!soundEnabled) return;
-      initAudio();
-      const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
-      const times = [0, 0.12, 0.24, 0.36, 0.55, 0.7];
-      notes.forEach((freq, idx) => {
-        const start = audioCtx.currentTime + times[idx];
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.14, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + 0.36);
+      playCustomOrFallback('audio-win', () => {
+        initAudio();
+        const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        const times = [0, 0.12, 0.24, 0.36, 0.55, 0.7];
+        notes.forEach((freq, idx) => {
+          const start = audioCtx.currentTime + times[idx];
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.14, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.36);
+        });
       });
     }
 
     function playBuzzSound() {
-      if (!soundEnabled) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(190, now);
-      osc.frequency.linearRampToValueAtTime(140, now + 0.45);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.5);
+      playCustomOrFallback('audio-buzz', () => {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(140, now + 0.45);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      });
     }
 
     function startSpinAll() {
       const banner = document.getElementById('result-banner');
       banner.className = 'result-banner';
-      banner.innerHTML = '<div style="font-size:18px; font-weight:700; color:#FDBA74;">🎲 Đang quay... Người quay hãy bấm DỪNG từng chữ số!</div>';
+      banner.innerHTML = '<div style="font-size:18px; font-weight:700; color:#FDE047;">🎲 Đang quay lộc xuân... Bấm nút Tiến trên bút trình chiếu (hoặc DỪNG) từng chữ số!</div>';
 
       document.getElementById('btn-spin').disabled = true;
       startLotteryMusic();
@@ -392,7 +608,7 @@
           launchConfetti();
           banner.className = 'result-banner result-winner';
           banner.innerHTML = `
-            <div style="font-size:14px; font-weight:800; letter-spacing:1.5px; color:#FEF08A;">🎉 CHÚC MỪNG CHỦ NHÂN ${res.prize} • SỐ ${res.number} 🎉</div>
+            <div style="font-size:14px; font-weight:800; letter-spacing:1.5px; color:#FEF08A;">🧧 CHÚC MỪNG CHỦ NHÂN ${res.prize} • SỐ ${res.number} 🧧</div>
             <div style="font-size:32px; font-weight:900; margin:4px 0;">${res.winner.hoTen}</div>
             <div style="font-size:16px; font-weight:700;">Mã NV: ${res.winner.maNV} • ${res.winner.phongBan}</div>
           `;
@@ -437,8 +653,8 @@
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const colors = ['#F37021', '#0054A6', '#FDE047', '#38BDF8', '#FFFFFF'];
-      const pieces = Array.from({ length: 120 }, () => ({
+      const colors = ['#F37021', '#FACC15', '#38BDF8', '#FDA4AF', '#FFFFFF'];
+      const pieces = Array.from({ length: 140 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height - canvas.height,
         r: Math.random() * 7 + 4,
@@ -457,13 +673,16 @@
           p.x += p.vx;
         });
         frames++;
-        if (frames < 140) requestAnimationFrame(draw);
+        if (frames < 150) requestAnimationFrame(draw);
         else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       draw();
     }
 
-    window.onload = loadDashboard;
+    window.onload = function() {
+      initStagePetals();
+      loadDashboard();
+    };
   </script>
 </body>
 </html>
