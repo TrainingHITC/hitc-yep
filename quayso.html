@@ -197,8 +197,7 @@
   </div>
 
   <script>
-    // DÁN LINK WEB APP (/exec) CỦA GOOGLE APPS SCRIPT VÀO DÒNG DƯỚI ĐÂY:
-    const API_URL = "https://script.google.com/macros/s/DÁN_MÃ_TRIỂN_KHAI_CỦA_BẠN/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwxizzlghHUmP7qJGO-dv2AwvMjMMmbNrIh33ouj7MoPCJE6Njzx3ws3vJJh0l4Cdxsqg/exec";
 
     const RANGES = [
       [5, 6, 7, 8, 9],
@@ -320,16 +319,38 @@
 
       for (let i = 0; i < 3; i++) {
         spinningState[i] = true;
-        document.getElementById(`reel-${i}`).classList.add('spinning'); document.getElementById(`stop-${i}`).disabled = false;
+        document.getElementById(`reel-${i}`).classList.add('spinning');
+        document.getElementById(`stop-${i}`).disabled = false;
 
         let idx = Math.floor(Math.random() * RANGES[i].length);
         intervals[i] = setInterval(() => {
           idx = (idx + 1) % RANGES[i].length;
           currentDigits[i] = RANGES[i][idx];
-          document.getElementById(`reel-${i}`).innerText = currentDigits[i]; }, 55 + i * 10); } }  function stopReel(reelIndex) { if (!spinningState[reelIndex]) return;  clearInterval(intervals[reelIndex]); spinningState[reelIndex] = false;  const pool = RANGES[reelIndex]; const finalDigit = pool[Math.floor(Math.random() * pool.length)]; currentDigits[reelIndex] = finalDigit;  const box = document.getElementById(`reel-${reelIndex}`);
+          document.getElementById(`reel-${i}`).innerText = currentDigits[i];
+        }, 55 + i * 10);
+      }
+    }
+
+    function stopReel(reelIndex) {
+      if (!spinningState[reelIndex]) return;
+
+      clearInterval(intervals[reelIndex]);
+      spinningState[reelIndex] = false;
+
+      const pool = RANGES[reelIndex];
+      const finalDigit = pool[Math.floor(Math.random() * pool.length)];
+      currentDigits[reelIndex] = finalDigit;
+
+      const box = document.getElementById(`reel-${reelIndex}`);
       box.innerText = finalDigit;
       box.classList.remove('spinning');
-      document.getElementById(`stop-${reelIndex}`).disabled = true;  playDigitLockSound();  if (!spinningState[0] && !spinningState[1] && !spinningState[2]) { stopLotteryMusic(); const drawnNumber = `${currentDigits[0]}${currentDigits[1]}${currentDigits[2]}`;
+      document.getElementById(`stop-${reelIndex}`).disabled = true;
+
+      playDigitLockSound();
+
+      if (!spinningState[0] && !spinningState[1] && !spinningState[2]) {
+        stopLotteryMusic();
+        const drawnNumber = `${currentDigits[0]}${currentDigits[1]}${currentDigits[2]}`;
         verifyDrawnResult(drawnNumber);
       }
     }
@@ -357,7 +378,7 @@
           banner.className = 'result-banner result-warning';
           banner.innerHTML = `
             <div style="font-size:22px; font-weight:900;">⚠️ SỐ ${res.number} ĐÃ NHẬN THƯỞNG Ở LƯỢT TRƯỚC!</div>
-            <div style="font-size:15px; margin-top:4px;">(${res.winner.hoTen} -${res.winner.maNV}) • Vui lòng bấm QUAY LẠI!</div>
+            <div style="font-size:15px; margin-top:4px;">(${res.winner.hoTen} - ${res.winner.maNV}) • Vui lòng bấm QUAY LẠI!</div>
           `;
         } else if (res.outcome === 'VOID_TICKET') {
           playBuzzSound();
@@ -373,14 +394,20 @@
           banner.innerHTML = `
             <div style="font-size:14px; font-weight:800; letter-spacing:1.5px; color:#FEF08A;">🎉 CHÚC MỪNG CHỦ NHÂN ${res.prize} • SỐ ${res.number} 🎉</div>
             <div style="font-size:32px; font-weight:900; margin:4px 0;">${res.winner.hoTen}</div>
-            <div style="font-size:16px; font-weight:700;">Mã NV: ${res.winner.maNV} •${res.winner.phongBan}</div>
+            <div style="font-size:16px; font-weight:700;">Mã NV: ${res.winner.maNV} • ${res.winner.phongBan}</div>
           `;
         } else {
           banner.innerHTML = `<div>${res.message}</div>`;
         }
       } catch (err) {
         document.getElementById('btn-spin').disabled = false;
-        banner.innerHTML = `<div>Lỗi kết nối Sheet: ${err.message}</div>`; } }  async function loadDashboard() { try { const response = await fetch(`${API_URL}?action=dashboard`);
+        banner.innerHTML = `<div>Lỗi kết nối Sheet: ${err.message}</div>`;
+      }
+    }
+
+    async function loadDashboard() {
+      try {
+        const response = await fetch(`${API_URL}?action=dashboard`);
         const data = await response.json();
         document.getElementById('stat-picked').innerText = data.pickedCount;
         document.getElementById('stat-unclaimed').innerText = data.unclaimedTickets;
